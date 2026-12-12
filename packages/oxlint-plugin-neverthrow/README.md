@@ -19,7 +19,7 @@ import { defineConfig } from "oxlint";
 export default defineConfig({
   jsPlugins: ["@kazukit/oxlint-plugin-neverthrow"],
   rules: {
-    "neverthrow/no-unsafe-unwrap": "error",
+    "@kazukit/neverthrow/no-unsafe-unwrap": "error",
   },
 });
 ```
@@ -28,7 +28,7 @@ export default defineConfig({
 
 ## Rules
 
-### `neverthrow/no-unsafe-unwrap`
+### `@kazukit/neverthrow/no-unsafe-unwrap`
 
 Disallows `_unsafeUnwrap()` and `_unsafeUnwrapErr()`. Both throw when the `Result`
 holds the other variant, which defeats the point of returning a `Result` in the
@@ -64,13 +64,13 @@ import { defineConfig } from "oxlint";
 export default defineConfig({
   jsPlugins: ["@kazukit/oxlint-plugin-neverthrow"],
   rules: {
-    "neverthrow/no-unsafe-unwrap": "error",
+    "@kazukit/neverthrow/no-unsafe-unwrap": "error",
   },
   overrides: [
     {
       files: ["**/*.{spec,test}.{js,jsx,ts,tsx}"],
       rules: {
-        "neverthrow/no-unsafe-unwrap": "off",
+        "@kazukit/neverthrow/no-unsafe-unwrap": "off",
       },
     },
   ],
@@ -80,6 +80,6 @@ export default defineConfig({
 For a one-off exception, use a disable comment instead.
 
 ```ts
-// oxlint-disable-next-line neverthrow/no-unsafe-unwrap
+// oxlint-disable-next-line @kazukit/neverthrow/no-unsafe-unwrap
 const value = getUser(id)._unsafeUnwrap();
 ```
