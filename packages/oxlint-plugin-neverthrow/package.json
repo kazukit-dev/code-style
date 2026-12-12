@@ -1,0 +1,54 @@
+{
+  "name": "@kazukit/oxlint-plugin-neverthrow",
+  "version": "0.0.0",
+  "description": "Oxlint plugin for neverthrow",
+  "keywords": [
+    "code-style",
+    "linter",
+    "neverthrow",
+    "oxlint",
+    "oxlint-plugin"
+  ],
+  "license": "MIT",
+  "author": "kazukit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kazukit-dev/code-style.git",
+    "directory": "packages/oxlint-plugin-neverthrow"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@oxlint/plugins": "^1.85.0"
+  },
+  "devDependencies": {
+    "oxlint": "^1.85.0",
+    "vitest": "^4.1.10"
+  },
+  "peerDependencies": {
+    "oxlint": "^1.75.0"
+  },
+  "engines": {
+    "node": ">=24.19.0"
+  }
+}
