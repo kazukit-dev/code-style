@@ -48,6 +48,19 @@ importers:
         specifier: ^1.62.0
         version: 1.62.0
 
+  packages/oxlint-plugin-neverthrow:
+    dependencies:
+      '@oxlint/plugins':
+        specifier: ^1.85.0
+        version: 1.85.0
+    devDependencies:
+      oxlint:
+        specifier: ^1.85.0
+        version: 1.85.0
+      vitest:
+        specifier: ^4.1.10
+        version: 4.1.11(@types/node@25.9.9)(vite@8.0.10(@types/node@25.9.9))
+
   packages/oxlint-plugin-type-aware:
     dependencies:
       '@kazukit/oxlint-typescript':

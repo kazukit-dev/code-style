@@ -9,6 +9,7 @@ published as installable packages so every project I work on can share the same 
 
 - [`@kazukit/oxfmt-config`](./packages/oxfmt-config) — Shared [oxfmt](https://github.com/oxc-project/oxfmt) configuration
 - [`@kazukit/oxlint-config`](./packages/oxlint-config) — Shared [oxlint](https://github.com/oxc-project/oxc) configuration
+- [`@kazukit/oxlint-plugin-neverthrow`](./packages/oxlint-plugin-neverthrow) — oxlint plugin for [neverthrow](https://github.com/supermacro/neverthrow)
 - [`@kazukit/oxlint-typescript`](./packages/oxlint-typescript) — Shared TypeScript type services for oxlint JS plugins
 - [`@kazukit/oxlint-plugin-type-aware`](./packages/oxlint-plugin-type-aware) — Type-aware oxlint plugin for TypeScript
 
