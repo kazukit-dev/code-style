@@ -10,6 +10,7 @@
     "fix:lint": "oxlint . --write",
     "check:lint": "oxlint .",
     "prepare": "pnpm run build",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
