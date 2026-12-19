@@ -198,7 +198,7 @@ importers:
         specifier: ^25.9.13
         version: 25.9.13
       lefthook:
-        specifier: ^2.1.14
+        specifier: ^2.3.3
         version: 2.3.3
       oxfmt:
         specifier: ^0.62.0
