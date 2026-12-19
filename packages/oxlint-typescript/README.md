@@ -42,8 +42,8 @@ current file is being linted. The snapshot behind them is disposed when a later
 file or lint run updates it, so do not keep them across files.
 
 ```ts
-import { defineRule } from "@oxlint/plugins";
 import { getTypeServices } from "@kazukit/oxlint-typescript";
+import { defineRule } from "@oxlint/plugins";
 
 export default defineRule({
   create(context) {

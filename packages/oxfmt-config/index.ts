@@ -10,7 +10,7 @@ export default defineConfig({
       {
         groupName: "node-builtin",
         selector: "builtin",
-        elementNamePattern: ["node:**"],
+        elementNamePattern: ["node:*", "node:*/**"],
       },
     ],
     groups: [
