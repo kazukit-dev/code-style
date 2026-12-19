@@ -17,7 +17,7 @@
     "@changesets/cli": "^3.2.0",
     "@kazukit/oxfmt-config": "workspace:*",
     "@kazukit/oxlint-config": "workspace:*",
-    "@types/node": "^25.9.13",
+    "@types/node": "^26.6.12",
     "lefthook": "^2.3.3",
     "oxfmt": "^0.62.0",
     "oxlint": "^1.85.0",
@@ -25,7 +25,7 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=24.24.0"
+    "node": ">=26.15.1"
   },
   "packageManager": "pnpm@12.30.1"
 }
