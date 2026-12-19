@@ -47,7 +47,8 @@ publish run.
 > [!NOTE]
 > The Version Packages PR has **no CI checks**. GitHub does not trigger workflows for events
 > created with `GITHUB_TOKEN`, so the checks that ran on your original PR are the ones that
-> matter. Read the diff instead of waiting for a green tick.
+> matter. Read the diff instead of waiting for a green tick. The `main` ruleset requires
+> those checks, so merge it as a repository admin with "bypass rules".
 
 ## 3. Verify the publish
 
