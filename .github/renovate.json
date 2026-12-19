@@ -50,6 +50,12 @@
       "enabled": false
     },
     {
+      "description": "CI の Node.js 24 のジョブは、公開するパッケージの engines.node の下限で動かすので上げない",
+      "matchFileNames": [".github/workflows/ci.yml"],
+      "matchDepNames": ["node"],
+      "enabled": false
+    },
+    {
       "matchDepTypes": ["peerDependencies"],
       "rangeStrategy": "widen"
     }
