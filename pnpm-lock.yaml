@@ -204,7 +204,7 @@ importers:
         specifier: ^0.62.0
         version: 0.62.0
       oxlint:
-        specifier: ^1.85.0
+        specifier: ^1.98.0
         version: 1.98.0
       typescript:
         specifier: ^7.0.2
@@ -228,11 +228,11 @@ importers:
   packages/oxlint-plugin-neverthrow:
     dependencies:
       '@oxlint/plugins':
-        specifier: ^1.85.0
+        specifier: ^1.98.0
         version: 1.98.0
     devDependencies:
       oxlint:
-        specifier: ^1.85.0
+        specifier: ^1.98.0
         version: 1.98.0
       vitest:
         specifier: ^5.1.2
@@ -241,11 +241,11 @@ importers:
   packages/oxlint-plugin-testing:
     dependencies:
       '@oxlint/plugins':
-        specifier: ^1.85.0
+        specifier: ^1.98.0
         version: 1.98.0
     devDependencies:
       oxlint:
-        specifier: ^1.85.0
+        specifier: ^1.98.0
         version: 1.98.0
       vitest:
         specifier: ^5.1.2
@@ -257,14 +257,14 @@ importers:
         specifier: workspace:~
         version: link:../oxlint-typescript
       '@oxlint/plugins':
-        specifier: ^1.85.0
+        specifier: ^1.98.0
         version: 1.98.0
       typescript:
         specifier: ~7.0.0
         version: 7.0.2
     devDependencies:
       oxlint:
-        specifier: ^1.85.0
+        specifier: ^1.98.0
         version: 1.98.0
       vitest:
         specifier: ^5.1.2
@@ -273,14 +273,14 @@ importers:
   packages/oxlint-typescript:
     dependencies:
       '@oxlint/plugins':
-        specifier: ^1.85.0
+        specifier: ^1.98.0
         version: 1.98.0
       typescript:
         specifier: ~7.0.0
         version: 7.0.2
     devDependencies:
       oxlint:
-        specifier: ^1.85.0
+        specifier: ^1.98.0
         version: 1.98.0
       vitest:
         specifier: ^5.1.2
