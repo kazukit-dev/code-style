@@ -16,14 +16,17 @@
       "customType": "regex",
       "description": "pnpm-workspace.yaml の Node.js バージョンも .node-version と同時に更新する",
       "managerFilePatterns": ["/^pnpm-workspace\\.yaml$/"],
-      "matchStrings": [
-        "(?:useNodeVersion|nodeVersion):\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)"
-      ],
+      "matchStrings": ["nodeVersion:\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "node",
       "datasourceTemplate": "node-version"
     }
   ],
   "packageRules": [
+    {
+      "description": "pnpm の minimumReleaseAge（既定で1日）に引っかからないよう、npm のパッケージは公開から1日たってから更新する",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "1 day"
+    },
     {
       "description": "メジャー以外の更新は、CI が通れば自動でマージする",
       "matchUpdateTypes": [
