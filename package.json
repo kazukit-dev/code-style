@@ -17,7 +17,7 @@
     "@changesets/cli": "^3.2.0",
     "@kazukit/oxfmt-config": "workspace:*",
     "@kazukit/oxlint-config": "workspace:*",
-    "@types/node": "^25.9.9",
+    "@types/node": "^25.9.13",
     "lefthook": "^2.1.14",
     "oxfmt": "^0.62.0",
     "oxlint": "^1.85.0",
