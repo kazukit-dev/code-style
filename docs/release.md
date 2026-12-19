@@ -81,9 +81,10 @@ Because the repository and the packages are public, npm attaches SLSA provenance
 automatically — no `--provenance` flag needed.
 
 > [!IMPORTANT]
-> Do not reintroduce an `NPM_TOKEN` environment variable. `changesets/action` checks
-> `NPM_TOKEN` first and writes a token-based `.npmrc`; it only falls back to OIDC when the
-> variable is absent. Setting it silently disables trusted publishing and provenance.
+> Do not reintroduce an npm token, through an `.npmrc` or `actions/setup-node`'s
+> `registry-url` with `NODE_AUTH_TOKEN`. npm uses a configured token before OIDC, so a
+> token silently disables trusted publishing and provenance. (`changesets/action` v2 no
+> longer writes an `.npmrc` from `NPM_TOKEN`, but the variable has no use here either.)
 >
 > Renaming `release.yml` also breaks publishing, because the trusted publisher is bound to
 > that exact filename. Update both packages on npmjs.com in the same change.
@@ -102,7 +103,7 @@ to bootstrap the first version before adding a package here.
 
 **`E404 undefined` while publishing.** The registry returns 404 rather than 403 when a
 publish is unauthenticated, so this is almost always an authentication problem: an
-`NPM_TOKEN` shadowing OIDC, a missing trusted publisher entry, or a workflow filename that
+npm token shadowing OIDC, a missing trusted publisher entry, or a workflow filename that
 no longer matches the one registered on npmjs.com.
 
 **The publish run failed after Version Packages was merged.** A package that failed to
