@@ -195,7 +195,7 @@ importers:
         specifier: workspace:*
         version: link:packages/oxlint-config
       '@types/node':
-        specifier: ^25.9.9
+        specifier: ^25.9.13
         version: 25.9.13
       lefthook:
         specifier: ^2.1.14
