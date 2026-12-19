@@ -5,6 +5,8 @@
   "schedule": ["before 9am on monday"],
   "labels": ["dependencies"],
   "rangeStrategy": "bump",
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 20,
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 9am on monday"]
@@ -14,18 +16,38 @@
       "customType": "regex",
       "description": "pnpm-workspace.yaml の Node.js バージョンも .node-version と同時に更新する",
       "managerFilePatterns": ["/^pnpm-workspace\\.yaml$/"],
-      "matchStrings": [
-        "(?:useNodeVersion|nodeVersion):\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)"
-      ],
+      "matchStrings": ["nodeVersion:\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "node",
       "datasourceTemplate": "node-version"
     }
   ],
   "packageRules": [
     {
-      "matchDepTypes": ["devDependencies"],
-      "matchUpdateTypes": ["patch", "minor"],
+      "description": "pnpm の minimumReleaseAge（既定で1日）に引っかからないよう、npm のパッケージは公開から1日たってから更新する",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "1 day"
+    },
+    {
+      "description": "メジャー以外の更新は、CI が通れば自動でマージする",
+      "matchUpdateTypes": [
+        "patch",
+        "minor",
+        "digest",
+        "pin",
+        "lockFileMaintenance"
+      ],
       "automerge": true
+    },
+    {
+      "description": "公開するパッケージの dependencies と peerDependencies は利用者に届くので、自動ではマージしない",
+      "matchDepTypes": ["dependencies", "peerDependencies"],
+      "automerge": false
+    },
+    {
+      "description": "公開するパッケージの engines.node は、開発に使う Node.js のバージョンに合わせて上げない",
+      "matchFileNames": ["packages/**"],
+      "matchDepTypes": ["engines"],
+      "enabled": false
     },
     {
       "matchDepTypes": ["peerDependencies"],
