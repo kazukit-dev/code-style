@@ -20,7 +20,7 @@
     "@types/node": "^25.9.13",
     "lefthook": "^2.3.3",
     "oxfmt": "^0.62.0",
-    "oxlint": "^1.85.0",
+    "oxlint": "^1.98.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
