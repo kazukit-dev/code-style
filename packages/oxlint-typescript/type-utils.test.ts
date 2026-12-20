@@ -1,5 +1,5 @@
 import { RuleTester } from "oxlint/plugins-dev";
-import { TypeFlags } from "typescript/unstable/sync";
+import { TypeFlags } from "typescript/sync";
 import { describe, it } from "vitest";
 
 import { onDisk } from "./test-support/fixtures.ts";

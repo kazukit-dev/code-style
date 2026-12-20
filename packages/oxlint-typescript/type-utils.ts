@@ -1,4 +1,4 @@
-import type { Type } from "typescript/unstable/sync";
+import type { Type } from "typescript/sync";
 
 export const unionTypeParts = (type: Type): Type[] =>
   type.isUnionType() ? type.getTypes().flatMap(unionTypeParts) : [type];

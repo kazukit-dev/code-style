@@ -1,8 +1,8 @@
 # @kazukit/oxlint-typescript
 
 Shared TypeScript type services for [oxlint](https://github.com/oxc-project/oxc)
-JS plugins. It runs the TypeScript 7 checker through its experimental API
-(`typescript/unstable/sync`) and maps oxlint's ESTree nodes to TypeScript nodes,
+JS plugins. It runs the TypeScript 7 checker through its API
+(`typescript/sync`) and maps oxlint's ESTree nodes to TypeScript nodes,
 so type-aware plugins do not each manage their own TypeScript process.
 
 This package is a library for plugin authors. It has no rules of its own.
@@ -19,13 +19,13 @@ In a plugin's `package.json`, put `@kazukit/oxlint-typescript` and
     "@oxlint/plugins": "^1.75.0"
   },
   "peerDependencies": {
-    "typescript": "~7.0.0"
+    "typescript": "~7.1.0"
   }
 }
 ```
 
-`typescript` must be 7.0.x, since the unstable API can change in any minor
-release. It is a peer dependency so that the plugin uses the project's
+`typescript` must be 7.1.x: 7.0 has a different API, and later minor releases may
+change it again. It is a peer dependency so that the plugin uses the project's
 `typescript`.
 
 ## API

@@ -1,5 +1,5 @@
 import { RuleTester } from "oxlint/plugins-dev";
-import { formatSyntaxKind } from "typescript/unstable/ast";
+import { formatSyntaxKind } from "typescript/ast";
 import { describe, it } from "vitest";
 
 import { onDisk } from "./test-support/fixtures.ts";
@@ -238,10 +238,22 @@ ruleTester.run("tsNodeOf が返すノードの種類", showKind, {
       errors: [{ message: "ImportType" }],
     },
     {
-      name: "クラスの implements 句の型は型引数つきの式に対応する",
+      name: "クラスの implements 句の型は型参照に対応する",
       code: "interface I {}\nclass C implements I {}",
       options: [{ selector: "TSClassImplements" }],
-      errors: [{ message: "ExpressionWithTypeArguments" }],
+      errors: [{ message: "TypeReference" }],
+    },
+    {
+      name: "インターフェースの extends 句の型は型参照に対応する",
+      code: "interface I {}\ninterface J extends I {}",
+      options: [{ selector: "TSInterfaceHeritage" }],
+      errors: [{ message: "TypeReference" }],
+    },
+    {
+      name: "implements 句の名前空間つきの名前は修飾名に対応する",
+      code: "declare namespace N { interface I {} }\nclass C implements N.I {}",
+      options: [{ selector: "MemberExpression" }],
+      errors: [{ message: "QualifiedName" }],
     },
     {
       name: "変数の宣言子は変数宣言に対応する",
