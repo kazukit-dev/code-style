@@ -16,7 +16,7 @@ In a plugin's `package.json`, put `@kazukit/oxlint-typescript` and
 {
   "dependencies": {
     "@kazukit/oxlint-typescript": "~0.0.1",
-    "@oxlint/plugins": "^1.75.0"
+    "@oxlint/plugins": "^1.98.0"
   },
   "peerDependencies": {
     "typescript": "~7.1.0"
