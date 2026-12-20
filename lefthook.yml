@@ -1,26 +1,9 @@
-# EXAMPLE USAGE:
-#
-#   Refer for explanation to following link:
-#   https://lefthook.dev/configuration/
-#
-# pre-push:
-#   jobs:
-#     - name: packages audit
-#       tags:
-#         - frontend
-#         - security
-#       run: yarn audit
-#
-#     - name: gems audit
-#       tags:
-#         - backend
-#         - security
-#       run: bundle audit
-#
 pre-commit:
   parallel: true
   jobs:
-    - name: typeckeck
+    - name: typecheck
       run: pnpm run typecheck
+    - name: check:lint
+      run: pnpm run check:lint
     - name: check:fmt
       run: pnpm run check:fmt
