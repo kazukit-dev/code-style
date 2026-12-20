@@ -7,7 +7,6 @@ export default defineConfig({
       files: ["**/*"],
       env: {
         node: true,
-        es2024: true,
       },
     },
   ],
