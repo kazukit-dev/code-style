@@ -37,7 +37,8 @@
     "prepack": "pnpm run build"
   },
   "peerDependencies": {
-    "oxlint": "^1.62.0"
+    "oxlint": "^1.62.0",
+    "oxlint-tsgolint": ">=7.0.2008"
   },
   "engines": {
     "node": ">=24.19.0"

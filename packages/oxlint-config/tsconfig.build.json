@@ -9,5 +9,6 @@
     "moduleResolution": "NodeNext",
     "rewriteRelativeImportExtensions": true
   },
-  "include": ["index.ts", "presets/**/*.ts"]
+  "include": ["index.ts", "presets/**/*.ts"],
+  "exclude": ["presets/**/*.test.ts"]
 }
