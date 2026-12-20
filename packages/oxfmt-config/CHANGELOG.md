@@ -1,5 +1,22 @@
 # @kazukit/oxfmt-config
 
+## 0.0.4
+
+### Patch Changes
+
+- c1ae314: Support oxfmt 0.83 in `peerDependencies`.
+
+  oxfmt 0.83 no longer lets `**` in `node:**` match across `/`, so subpath
+  imports such as `node:assert/strict` dropped out of the Node.js built-in
+  group and were sorted with external packages. The group now matches
+  `node:*` and `node:*/**`, which sorts the same way on every supported oxfmt
+  version.
+
+- 7d389d4: Allow every oxfmt version from 0.50 to 0.83 in `peerDependencies`, not only 0.50,
+  0.62 and 0.83. Imports are sorted the same way on all of them. 0.46 is still
+  supported.
+- fbf7ac6: Fix the broken oxfmt link in the README.
+
 ## 0.0.3
 
 ### Patch Changes
