@@ -2,7 +2,8 @@
 
 Releases are driven by [changesets](https://github.com/changesets/changesets) and run
 entirely in CI through [`.github/workflows/release.yml`](../.github/workflows/release.yml).
-Nothing is published from a local machine.
+The only version published from a local machine is the `0.0.0` that
+[bootstraps a new package](#adding-a-new-package).
 
 ## Overview
 
@@ -41,14 +42,15 @@ Once your PR lands on `main`, the workflow opens a **Version Packages** PR. It r
 the pending changesets: package versions are bumped, `CHANGELOG.md` files are written, and
 the consumed changeset files are deleted.
 
-Review the resulting versions and changelog entries, then merge it. That merge triggers the
-publish run.
+1. Review the resulting versions and changelog entries.
+2. In the merge box, select **Approve workflows to run**. This needs write access.
+3. Wait for the required checks to pass, then merge. That merge triggers the publish run.
 
 > [!NOTE]
-> The Version Packages PR has **no CI checks**. GitHub does not trigger workflows for events
-> created with `GITHUB_TOKEN`, so the checks that ran on your original PR are the ones that
-> matter. Read the diff instead of waiting for a green tick. The `main` ruleset requires
-> those checks, so merge it as a repository admin with "bypass rules".
+> The approval is needed because the PR is created with `GITHUB_TOKEN`. GitHub
+> [creates its CI runs in an approval-required state](https://docs.github.com/en/actions/concepts/security/github_token),
+> both when the PR is opened and when the workflow updates it. If the PR changes after you
+> approved, check whether the new runs are waiting for approval too.
 
 ## 3. Verify the publish
 
@@ -87,24 +89,63 @@ automatically — no `--provenance` flag needed.
 > longer writes an `.npmrc` from `NPM_TOKEN`, but the variable has no use here either.)
 >
 > Renaming `release.yml` also breaks publishing, because the trusted publisher is bound to
-> that exact filename. Update both packages on npmjs.com in the same change.
+> that exact filename. Update every package on npmjs.com in the same change.
 
 ## Adding a new package
 
-Before its first release, the package needs `publishConfig.access: "public"` (the shared
-`.changeset/config.json` defaults to `restricted`) and its own trusted publisher entry on
-npmjs.com, using the same values as the table above.
+A trusted publisher can only be added to a package that
+[already exists on npm](https://docs.npmjs.com/cli/v11/commands/npm-trust), so the Release
+workflow cannot publish a package's first version. Publish `0.0.0` by hand, add the trusted
+publisher, and let the workflow publish the version that carries the changelog.
 
-Trusted publishers are configured from a package's settings page, so a package that has
-never been published has nowhere to configure one yet. Check the current npm docs for how
-to bootstrap the first version before adding a package here.
+In the PR that adds the package:
+
+- Set `version` to `0.0.0` and add a changeset, so the first CI release is a higher version.
+- Set `publishConfig.access` to `"public"`. The shared `.changeset/config.json` defaults to
+  `restricted`.
+- Set `repository.url` to this repository. Trusted publishing checks that it matches.
+
+After that PR is merged, and **before merging the Version Packages PR**, do the following
+from an up-to-date `main`. You need npm 11.15.0 or later and an npm account with 2FA
+enabled and write access to the `@kazukit` scope.
+
+1. Log in, and check that the package is still at `0.0.0`.
+
+   ```sh
+   npm login
+   pnpm install --frozen-lockfile
+   node -p "require('./packages/<name>/package.json').version"
+   ```
+
+2. Publish `0.0.0`. Use pnpm, because npm does not replace `workspace:` ranges with real
+   versions. If one new package depends on another, publish the dependency first.
+
+   ```sh
+   pnpm -C packages/<name> publish
+   ```
+
+   Do not publish the version in the Version Packages PR by hand. npm never accepts the same
+   version twice, so the workflow could no longer publish it with provenance.
+
+3. Add the trusted publisher. `--allow-publish` is required, because the workflow publishes
+   directly instead of using staged publishing.
+
+   ```sh
+   npm trust github @kazukit/<name> --repo kazukit-dev/code-style --file release.yml --allow-publish
+   npm trust list @kazukit/<name>
+   ```
+
+4. Merge the Version Packages PR **within 2 days**. A new trusted publisher
+   [expires](https://docs.npmjs.com/trusted-publishers/) unless it completes a publish in
+   that time. If it expired, delete it with `npm trust revoke --id <id> @kazukit/<name>`
+   and repeat step 3.
 
 ## Troubleshooting
 
 **`E404 undefined` while publishing.** The registry returns 404 rather than 403 when a
 publish is unauthenticated, so this is almost always an authentication problem: an
-npm token shadowing OIDC, a missing trusted publisher entry, or a workflow filename that
-no longer matches the one registered on npmjs.com.
+npm token shadowing OIDC, a missing or expired trusted publisher entry, or a workflow
+filename that no longer matches the one registered on npmjs.com.
 
 **The publish run failed after Version Packages was merged.** A package that failed to
 publish gets no git tag and no GitHub Release, so the repository stays consistent with the
