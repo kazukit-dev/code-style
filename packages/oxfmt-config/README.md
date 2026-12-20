@@ -1,6 +1,6 @@
 # @kazukit/oxfmt-config
 
-Shared [oxfmt](https://github.com/oxc-project/oxfmt) configuration.
+Shared [oxfmt](https://oxc.rs/docs/guide/usage/formatter) configuration.
 
 ## Install
 

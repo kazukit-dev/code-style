@@ -7,7 +7,7 @@ published as installable packages so every project I work on can share the same 
 
 ## Packages
 
-- [`@kazukit/oxfmt-config`](./packages/oxfmt-config) — Shared [oxfmt](https://github.com/oxc-project/oxfmt) configuration
+- [`@kazukit/oxfmt-config`](./packages/oxfmt-config) — Shared [oxfmt](https://oxc.rs/docs/guide/usage/formatter) configuration
 - [`@kazukit/oxlint-config`](./packages/oxlint-config) — Shared [oxlint](https://github.com/oxc-project/oxc) configuration
 - [`@kazukit/oxlint-plugin-neverthrow`](./packages/oxlint-plugin-neverthrow) — oxlint plugin for [neverthrow](https://github.com/supermacro/neverthrow)
 - [`@kazukit/oxlint-plugin-testing`](./packages/oxlint-plugin-testing) — oxlint plugin for test code
