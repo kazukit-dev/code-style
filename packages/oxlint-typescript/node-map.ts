@@ -1,6 +1,6 @@
 import type { ESTree } from "@oxlint/plugins";
-import { SyntaxKind } from "typescript/unstable/ast";
-import type { Node, SourceFile } from "typescript/unstable/ast";
+import { SyntaxKind } from "typescript/ast";
+import type { Node, SourceFile } from "typescript/ast";
 
 type Match = "sameRange" | "sameStart" | "rangeFromExportOrDecorator";
 type Entry = { kinds: readonly SyntaxKind[]; match: Match };
@@ -60,6 +60,7 @@ const table = {
   MemberExpression: sameRange(
     K.PropertyAccessExpression,
     K.ElementAccessExpression,
+    K.QualifiedName,
   ),
   ChainExpression: sameRange(
     K.PropertyAccessExpression,
@@ -120,8 +121,8 @@ const table = {
 
   TSTypeReference: sameRange(K.TypeReference),
   TSQualifiedName: sameRange(K.QualifiedName),
-  TSClassImplements: sameRange(K.ExpressionWithTypeArguments),
-  TSInterfaceHeritage: sameRange(K.ExpressionWithTypeArguments),
+  TSClassImplements: sameRange(K.TypeReference),
+  TSInterfaceHeritage: sameRange(K.TypeReference),
   TSUnionType: sameRange(K.UnionType),
   TSIntersectionType: sameRange(K.IntersectionType),
   TSArrayType: sameRange(K.ArrayType),
