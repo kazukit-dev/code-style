@@ -1,17 +1,17 @@
 # @kazukit/oxlint-plugin-type-aware
 
 Type-aware [oxlint](https://github.com/oxc-project/oxc) plugin for TypeScript.
-Type information comes from the TypeScript 7 checker, through its experimental
-API (`typescript/unstable/sync`).
+Type information comes from the TypeScript 7 checker, through its API
+(`typescript/sync`).
 
 ## Install
 
 ```bash
-pnpm add -D @kazukit/oxlint-plugin-type-aware oxlint typescript@~7.0.0
+pnpm add -D @kazukit/oxlint-plugin-type-aware oxlint typescript@~7.1.0
 ```
 
-`typescript` must be 7.0.x. The plugin uses TypeScript's unstable API, which can
-change in any minor release.
+`typescript` must be 7.1.x: 7.0 has a different API, and later minor releases may
+change it again.
 
 ## Usage
 

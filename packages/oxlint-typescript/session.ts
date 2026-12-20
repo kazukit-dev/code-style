@@ -2,16 +2,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-import type { SourceFile } from "typescript/unstable/ast";
-import { API } from "typescript/unstable/sync";
-import type { Checker, Snapshot } from "typescript/unstable/sync";
+import { createFileSystemLayer } from "typescript/fs";
+import { API } from "typescript/sync";
+import type { Snapshot } from "typescript/sync";
 
 import { createTypeServices } from "./services.ts";
 import type { TypeServices } from "./services.ts";
-
-type FileChanges = NonNullable<
-  NonNullable<Parameters<API["updateSnapshot"]>[0]>["fileChanges"]
->;
 
 /** Settings read from `settings["@kazukit/oxlint-typescript"]`. */
 export type TypeScriptSettings = {
@@ -24,16 +20,14 @@ export type TypeScriptSettings = {
 
 export const SETTINGS_KEY = "@kazukit/oxlint-typescript";
 
+type LintedFile = { configFile: string; filename: string; text: string };
+
 type Session = {
   api: API;
-  snapshot: Snapshot | undefined;
-  configFiles: Set<string>;
-  unsavedBuffers: Map<string, string>;
+  diskSnapshot: Snapshot | undefined;
+  unsavedSnapshot: Snapshot | undefined;
   refreshedThisTurn: boolean;
-  servicesInSnapshot: Map<
-    string,
-    { text: string; services: TypeServices | undefined }
-  >;
+  lastResult: (LintedFile & { services: TypeServices | undefined }) | undefined;
 };
 
 // One TypeScript 7 process per lint process: starting it costs ~400 ms. The
@@ -73,36 +67,26 @@ const readDisk = (file: string): string | undefined => {
   }
 };
 
-const createSession = (cwd: string): Session => {
-  const unsavedBuffers = new Map<string, string>();
-  return {
-    api: new API({ cwd, fs: { readFile: (file) => unsavedBuffers.get(file) } }),
-    snapshot: undefined,
-    configFiles: new Set(),
-    unsavedBuffers,
-    refreshedThisTurn: false,
-    servicesInSnapshot: new Map(),
-  };
+const createSession = (cwd: string): Session => ({
+  api: new API({ cwd }),
+  diskSnapshot: undefined,
+  unsavedSnapshot: undefined,
+  refreshedThisTurn: false,
+  lastResult: undefined,
+});
+
+const replaceDiskSnapshot = (current: Session, snapshot: Snapshot): void => {
+  const previous = current.diskSnapshot;
+  current.diskSnapshot = snapshot;
+  // TypeScript returns the same snapshot when an update changes nothing.
+  if (previous !== snapshot) previous?.dispose();
 };
 
-const updateSnapshot = (
-  current: Session,
-  fileChanges: FileChanges | undefined,
-): void => {
-  const previous = current.snapshot;
-  current.snapshot = current.api.updateSnapshot({
-    openProjects: [...current.configFiles],
-    ...(fileChanges ? { fileChanges } : {}),
-  });
-  previous?.dispose();
-  current.servicesInSnapshot.clear();
-};
-
-// Rebuilds the snapshot from the disk once per lint run, instead of tracking
-// what changed: saved files, tsconfigs and the files they extend, files that
-// change how imports resolve, and relinked packages all count, and tracking
-// each kind missed some of them.
-const refreshFromDisk = (current: Session): void => {
+// Starts from a new snapshot once per lint run, instead of tracking what
+// changed: saved files, tsconfigs and the files they extend, files that change
+// how imports resolve, and relinked packages all count, and tracking each kind
+// missed some of them.
+const refreshFromDisk = (current: Session, configFile: string): void => {
   if (current.refreshedThisTurn) return;
   // Once per event loop turn, not per call: rules ask for each function, and
   // each refresh disposes the snapshot behind the services handed out before.
@@ -112,27 +96,61 @@ const refreshFromDisk = (current: Session): void => {
   setImmediate(() => {
     current.refreshedThisTurn = false;
   });
-  if (!current.snapshot) return;
-  // The server cannot update a project whose tsconfig is gone.
-  for (const configFile of current.configFiles) {
-    if (!existsSync(configFile)) current.configFiles.delete(configFile);
-  }
-  // Two updates: `invalidateAll` reads sources, resolutions and links again
-  // but keeps parsed tsconfigs. Naming the tsconfigs as changed makes the
-  // server parse them, and every file they extend, again.
-  updateSnapshot(current, { invalidateAll: true });
-  updateSnapshot(current, { changed: [...current.configFiles] });
+  current.lastResult = undefined;
+  replaceDiskSnapshot(
+    current,
+    current.api.createSnapshot({ openProjects: [configFile] }),
+  );
 };
 
-const sourceFileIn = (
+// `openProjects` is passed even for a project that is already open: without it,
+// an update leaves the project's program as it was before the change.
+const updateDiskSnapshot = (
   current: Session,
   configFile: string,
-  filename: string,
-): { checker: Checker; sourceFile: SourceFile } | undefined => {
-  const project = current.snapshot?.getProject(configFile);
-  const sourceFile = project?.program.getSourceFile(filename);
-  return project && sourceFile
-    ? { checker: project.checker, sourceFile }
+  changed: string[],
+): Snapshot => {
+  const base = current.diskSnapshot ?? current.api.createSnapshot();
+  const updated = base.update({
+    openProjects: [configFile],
+    ...(changed.length > 0 ? { fileNotifications: { changed } } : {}),
+  });
+  replaceDiskSnapshot(current, updated);
+  return updated;
+};
+
+const findServices = (
+  current: Session,
+  { configFile, filename, text }: LintedFile,
+): TypeServices | undefined => {
+  const filesIn = (snapshot: Snapshot | undefined) => {
+    const project = snapshot?.getConfiguredProject(configFile);
+    const sourceFile = project?.program.getSourceFile(filename);
+    return project && sourceFile
+      ? { checker: project.checker, sourceFile }
+      : undefined;
+  };
+
+  if (!current.diskSnapshot?.getConfiguredProject(configFile)) {
+    updateDiskSnapshot(current, configFile, []);
+  }
+  let found = filesIn(current.diskSnapshot);
+  if (found && found.sourceFile.text !== text) {
+    if (readDisk(filename) === text) {
+      found = filesIn(updateDiskSnapshot(current, configFile, [filename]));
+    } else {
+      current.unsavedSnapshot = current.diskSnapshot?.update({
+        openProjects: [configFile],
+        fileSystem: createFileSystemLayer([[filename, text]]),
+      });
+      found = filesIn(current.unsavedSnapshot);
+    }
+  }
+  if (!found) {
+    warnSkipped(`${filename} is not part of the project ${configFile}.`);
+  }
+  return found && found.sourceFile.text === text
+    ? createTypeServices(found.checker, found.sourceFile)
     : undefined;
 };
 
@@ -169,44 +187,24 @@ export const getTypeServices = (context: {
 
   session ??= createSession(context.cwd);
   const current = session;
-  refreshFromDisk(current);
-  if (!current.configFiles.has(configFile)) {
-    current.configFiles.add(configFile);
-    updateSnapshot(current, undefined);
+  refreshFromDisk(current, configFile);
+
+  const last = current.lastResult;
+  if (
+    last?.configFile === configFile &&
+    last.filename === filename &&
+    last.text === text
+  ) {
+    return last.services;
   }
 
-  // Another file's unsaved buffer is dropped before this file is checked: it
-  // may have been saved or discarded since, and only the linted text is known.
-  const othersBuffers = [...current.unsavedBuffers.keys()].filter(
-    (file) => file !== filename,
-  );
-  if (othersBuffers.length > 0) {
-    for (const file of othersBuffers) current.unsavedBuffers.delete(file);
-    updateSnapshot(current, { changed: othersBuffers });
-  }
+  // Dropped before another file is checked: the buffer may have been saved or
+  // discarded since, and only the linted text is known.
+  current.unsavedSnapshot?.dispose();
+  current.unsavedSnapshot = undefined;
 
-  const cacheKey = `${configFile}\0${filename}`;
-  const cached = current.servicesInSnapshot.get(cacheKey);
-  if (cached?.text === text) return cached.services;
-
-  let found = sourceFileIn(current, configFile, filename);
-  if (found && found.sourceFile.text !== text) {
-    if (readDisk(filename) === text) {
-      current.unsavedBuffers.delete(filename);
-    } else {
-      current.unsavedBuffers.set(filename, text);
-    }
-    updateSnapshot(current, { changed: [filename] });
-    found = sourceFileIn(current, configFile, filename);
-  }
-  if (!found) {
-    warnSkipped(`${filename} is not part of the project ${configFile}.`);
-  }
-
-  const services =
-    found && found.sourceFile.text === text
-      ? createTypeServices(found.checker, found.sourceFile)
-      : undefined;
-  current.servicesInSnapshot.set(cacheKey, { text, services });
+  const linted = { configFile, filename, text };
+  const services = findServices(current, linted);
+  current.lastResult = { ...linted, services };
   return services;
 };

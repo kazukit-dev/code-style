@@ -703,6 +703,54 @@ v;
   });
 }
 
+{
+  const dir = project("same-run");
+  const main = join(dir, "main.ts");
+  const dep = join(dir, "dep.ts");
+  const depCode = (type: string) => `export type V = ${type};
+declare const w: V;
+w;
+`;
+  const code = `import type { V } from "./dep.ts";
+declare const v: V;
+v;
+`;
+  describe("1回の実行で続けて lint するファイルの間で", () => {
+    beforeAll(async () => {
+      writeFileSync(main, code);
+      writeFileSync(dep, depCode("string"));
+      await nextLintRun();
+    });
+    observe({
+      name: "依存ファイルの保存前の内容は number",
+      filename: dep,
+      code: depCode("number"),
+      type: "number",
+    });
+    observe({
+      name: "依存元には保存前の内容を使わず string",
+      filename: main,
+      code,
+      type: "string",
+    });
+    describe("依存ファイルを実行の途中で保存したとき", () => {
+      beforeAll(() => writeFileSync(dep, depCode("boolean")));
+      observe({
+        name: "依存ファイルは保存した内容の boolean",
+        filename: dep,
+        code: depCode("boolean"),
+        type: "boolean",
+      });
+      observe({
+        name: "依存元も保存した内容の boolean",
+        filename: main,
+        code,
+        type: "boolean",
+      });
+    });
+  });
+}
+
 // The two scenarios below leave a missing tsconfig in the session when they
 // fail, so they come last to keep the other scenarios independent of them.
 {

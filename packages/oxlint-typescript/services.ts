@@ -1,6 +1,6 @@
 import type { ESTree } from "@oxlint/plugins";
-import type { Node, SourceFile } from "typescript/unstable/ast";
-import type { Checker, Type } from "typescript/unstable/sync";
+import type { Node, SourceFile } from "typescript/ast";
+import type { Checker, Type } from "typescript/sync";
 
 import { createNodeMap } from "./node-map.ts";
 

@@ -6,9 +6,9 @@ import {
 import type { TypeServices } from "@kazukit/oxlint-typescript";
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree } from "@oxlint/plugins";
-import { isTypeNode } from "typescript/unstable/ast/is";
-import { isTypeReference, TypeFlags } from "typescript/unstable/sync";
-import type { Checker, Type } from "typescript/unstable/sync";
+import { isTypeNode } from "typescript/ast/is";
+import { isTypeReference, TypeFlags } from "typescript/sync";
+import type { Checker, Type } from "typescript/sync";
 
 type FunctionNode = ESTree.Function | ESTree.ArrowFunctionExpression;
 
