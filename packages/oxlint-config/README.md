@@ -5,7 +5,7 @@ Shared [oxlint](https://github.com/oxc-project/oxc) configuration.
 ## Install
 
 ```bash
-pnpm add -D @kazukit/oxlint-config oxlint
+pnpm add -D @kazukit/oxlint-config oxlint oxlint-tsgolint
 ```
 
 ## Usage
@@ -33,21 +33,15 @@ Pick one runtime preset (`node` or `bun`) and add `vitest` if your project uses 
 
 ## Type-aware rules
 
-`base` includes rules that need type information, such as
-`typescript/no-misused-promises` and `typescript/no-deprecated`. oxlint skips them
-silently unless type-aware linting is enabled. To run them, install `oxlint-tsgolint`
-and set `options.typeAware` in your root config:
+`base` turns on oxlint's type-aware linting, because it includes rules that need type
+information, such as `typescript/no-floating-promises`. This requires
+`oxlint-tsgolint`; without it, oxlint fails to start.
 
-```bash
-pnpm add -D oxlint-tsgolint
-```
+To turn type-aware linting off, override the option in your root config:
 
 ```ts
 export default defineConfig({
   extends: [base, node, vitest],
-  options: { typeAware: true },
+  options: { typeAware: false },
 });
 ```
-
-This also runs the type-aware rules in the `correctness` category, such as
-`typescript/no-floating-promises`, as errors.

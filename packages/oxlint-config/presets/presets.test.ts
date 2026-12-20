@@ -1,14 +1,12 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, test } from "vitest";
 
-const oxlintBin = fileURLToPath(
-  new URL("../node_modules/.bin/oxlint", import.meta.url),
-);
+const nodeModules = fileURLToPath(new URL("../node_modules", import.meta.url));
 const indexUrl = new URL("../index.ts", import.meta.url).href;
 
 const projects: string[] = [];
@@ -30,8 +28,9 @@ function lint(config: string, files: Record<string, string>) {
   for (const [path, source] of Object.entries(sources)) {
     writeFileSync(join(project, path), source);
   }
+  symlinkSync(nodeModules, join(project, "node_modules"));
   const { status, stdout } = spawnSync(
-    oxlintBin,
+    join(nodeModules, ".bin/oxlint"),
     ["-c", "oxlint.config.ts", "--format", "unix", ...Object.keys(files)],
     { cwd: project, encoding: "utf8" },
   );
@@ -45,6 +44,16 @@ describe("base", () => {
     });
 
     expect(result.stdout).toContain("Error/eslint(use-isnan)");
+    expect(result.status).toBe(1);
+  });
+
+  test("利用者が設定を足さなくても、型情報を使うルールが動く", () => {
+    const result = lint("{ extends: [base] }", {
+      "a.ts":
+        "async function save() { return 1; }\nexport function run() { save(); }",
+    });
+
+    expect(result.stdout).toContain("Error/typescript(no-floating-promises)");
     expect(result.status).toBe(1);
   });
 
@@ -105,6 +114,17 @@ describe("vitest", () => {
 
     expect(result.stdout).toContain("Warning/vitest(no-disabled-tests)");
     expect(result.status).toBe(0);
+  });
+
+  test("真偽値の検証に toBeTruthy を使うと報告し、toBe(true) は報告しない", () => {
+    const result = lint("{ extends: [base, vitest] }", {
+      "a.test.ts": `import { expect, test } from "vitest";\ntest("a", () => { expect(Number("1")).toBeTruthy(); });\ntest("b", () => { expect(Boolean("1")).toBe(true); });`,
+    });
+
+    expect(result.stdout).toContain(
+      "Error/vitest(prefer-strict-boolean-matchers)",
+    );
+    expect(result.stdout).toContain("\n1 problem\n");
   });
 
   test("同じ describe の中で重複したテスト名を報告する", () => {

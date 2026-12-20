@@ -17,8 +17,7 @@ export default defineConfig({
         "vitest/warn-todo": "warn",
         "vitest/prefer-called-once": "error",
         "vitest/prefer-expect-type-of": "error",
-        "vitest/prefer-to-be-falsy": "error",
-        "vitest/prefer-to-be-truthy": "error",
+        "vitest/prefer-strict-boolean-matchers": "error",
         "vitest/prefer-expect-assertions": [
           "error",
           {

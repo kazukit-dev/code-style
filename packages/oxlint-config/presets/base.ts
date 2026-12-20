@@ -2,6 +2,9 @@ import { defineConfig } from "oxlint";
 
 export default defineConfig({
   plugins: ["import", "typescript", "eslint", "unicorn", "oxc"],
+  options: {
+    typeAware: true,
+  },
   categories: {
     correctness: "error",
   },
@@ -58,6 +61,7 @@ export default defineConfig({
     "typescript/no-import-type-side-effects": "error",
     "typescript/no-misused-promises": "error",
     "typescript/no-non-null-asserted-nullish-coalescing": "error",
+    "typescript/no-non-null-assertion": "error",
     "typescript/no-unnecessary-type-assertion": "error",
     "typescript/no-unnecessary-type-constraint": "error",
     "typescript/no-unsafe-enum-comparison": "error",
