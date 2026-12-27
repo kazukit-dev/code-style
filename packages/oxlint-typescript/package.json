@@ -1,6 +1,6 @@
 {
   "name": "@kazukit/oxlint-typescript",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Shared TypeScript type services for oxlint JS plugins",
   "keywords": [
     "code-style",
