@@ -1,6 +1,6 @@
 {
   "name": "@kazukit/oxlint-plugin-neverthrow",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Oxlint plugin for neverthrow",
   "keywords": [
     "code-style",
